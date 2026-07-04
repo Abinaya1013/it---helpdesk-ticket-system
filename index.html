@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ticket Management</title>
+</head>
+
+<body>
+
+    <h1>Ticket Management System</h1>
+
+    <!-- CREATE TICKET -->
+    <h2>Create Ticket</h2>
+
+    <input type="text" id="title" placeholder="Enter title">
+    <input type="text" id="status" placeholder="Enter status">
+
+    <button onclick="createTicket()">Add Ticket</button>
+
+    <hr>
+
+    <!-- GET TICKETS -->
+    <h2>All Tickets</h2>
+
+    <button onclick="getTickets()">View Tickets</button>
+
+    <ul id="ticketList"></ul>
+
+    <hr>
+
+    <!-- FILTER -->
+    <h2>Filter Tickets</h2>
+
+    <input type="text" id="filterStatus" placeholder="Enter status">
+
+    <button onclick="filterTickets()">Filter</button>
+
+    <ul id="filterList"></ul>
+
+    <hr>
+
+    <!-- ANALYTICS -->
+    <h2>Analytics</h2>
+
+    <button onclick="getAnalytics()">Show Analytics</button>
+
+    <div id="analytics"></div>
+
+
+<script>
+
+async function createTicket() {
+
+    let title = document.getElementById("title").value;
+    let status = document.getElementById("status").value;
+
+    let response = await fetch(
+        `http://127.0.0.1:8000/tickets?title=${title}&status=${status}`,
+        {
+            method: "POST"
+        }
+    );
+
+    let data = await response.json();
+
+    alert("Ticket Added");
+}
+
+
+async function getTickets() {
+
+    let response = await fetch(
+        "http://127.0.0.1:8000/tickets"
+    );
+
+    let data = await response.json();
+
+    let list = document.getElementById("ticketList");
+
+    list.innerHTML = "";
+
+    data.forEach(ticket => {
+
+        list.innerHTML += `
+            <li>
+                ${ticket.title} - ${ticket.status}
+            </li>
+        `;
+    });
+}
+
+
+async function filterTickets() {
+
+    let status = document.getElementById("filterStatus").value;
+
+    let response = await fetch(
+        `http://127.0.0.1:8000/filter?status=${status}`
+    );
+
+    let data = await response.json();
+
+    let list = document.getElementById("filterList");
+
+    list.innerHTML = "";
+
+    data.forEach(ticket => {
+
+        list.innerHTML += `
+            <li>
+                ${ticket.title} - ${ticket.status}
+            </li>
+        `;
+    });
+}
+
+
+async function getAnalytics() {
+
+    let response = await fetch(
+        "http://127.0.0.1:8000/analytics"
+    );
+
+    let data = await response.json();
+
+    document.getElementById("analytics").innerHTML = `
+        <p>Total Tickets: ${data["Total Tickets"]}</p>
+        <p>Open Tickets: ${data["Open Tickets"]}</p>
+        <p>Closed Tickets: ${data["Closed Tickets"]}</p>
+    `;
+}
+
+</script>
+
+</body>
+</html>
